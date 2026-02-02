@@ -1,0 +1,5 @@
+一只穿着宇航服的猫咪站在月球表面，背景是蓝色地球，赛博朋克风格，未来科幻感
+
+生成链接：
+Hugging Face: https://huggingface.co/spaces/Tongyi-MAI/Z-Image-Turbo
+ModelScope: https://www.modelscope.cn/aigc/imageGeneration

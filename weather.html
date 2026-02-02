@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>广州天气预报</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(200deg, #a8edea 0%, #fed6e3 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .weather-app {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.15);
+            padding: 48px;
+            max-width: 420px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .location {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+
+        .location svg {
+            width: 24px;
+            height: 24px;
+            fill: #e74c3c;
+        }
+
+        .date {
+            font-size: 14px;
+            color: #8892b0;
+        }
+
+        .current-weather {
+            text-align: center;
+            padding: 32px 0;
+            border-bottom: 1px solid #f0f0f5;
+            margin-bottom: 32px;
+        }
+
+        .weather-icon {
+            font-size: 80px;
+            margin-bottom: 16px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .temperature {
+            font-size: 72px;
+            font-weight: 200;
+            color: #1a1a2e;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .temperature span {
+            font-size: 32px;
+            vertical-align: super;
+        }
+
+        .weather-desc {
+            font-size: 18px;
+            color: #6c7a93;
+            margin-bottom: 16px;
+        }
+
+        .temp-range {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #8892b0;
+        }
+
+        .temp-range svg {
+            width: 16px;
+            height: 16px;
+            fill: #f39c12;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 24px 0;
+            border-bottom: 1px solid #f0f0f5;
+            margin-bottom: 24px;
+        }
+
+        .detail {
+            text-align: center;
+        }
+
+        .detail-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .detail-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 4px;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: #8892b0;
+        }
+
+        .forecast {
+            margin-top: 8px;
+        }
+
+        .forecast-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .forecast-list {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .forecast-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 8px;
+            border-radius: 12px;
+            transition: background 0.3s ease;
+        }
+
+        .forecast-item:hover {
+            background: #f8f9fa;
+        }
+
+        .forecast-day {
+            font-size: 12px;
+            color: #8892b0;
+        }
+
+        .forecast-icon {
+            font-size: 24px;
+        }
+
+        .forecast-temps {
+            display: flex;
+            gap: 6px;
+            font-size: 12px;
+        }
+
+        .forecast-temp-high {
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+
+        .forecast-temp-low {
+            color: #b8c1d1;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            color: #8892b0;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #f0f0f5;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="weather-app">
+        <div class="header">
+            <div class="location">
+                <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                广州
+            </div>
+            <div class="date" id="date"></div>
+        </div>
+
+        <div class="current-weather">
+            <div class="weather-icon">☀️</div>
+            <div class="temperature">23<span>°C</span></div>
+            <div class="weather-desc">晴朗无云</div>
+            <div class="temp-range">
+                <svg viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+                最高 26° 最低 18°
+            </div>
+        </div>
+
+        <div class="details">
+            <div class="detail">
+                <div class="detail-icon">💧</div>
+                <div class="detail-value">65%</div>
+                <div class="detail-label">湿度</div>
+            </div>
+            <div class="detail">
+                <div class="detail-icon">💨</div>
+                <div class="detail-value">12 km/h</div>
+                <div class="detail-label">风速</div>
+            </div>
+            <div class="detail">
+                <div class="detail-icon">🌬️</div>
+                <div class="detail-value">优</div>
+                <div class="detail-label">空气质量</div>
+            </div>
+        </div>
+
+        <div class="forecast">
+            <div class="forecast-title">未来5天</div>
+            <div class="forecast-list">
+                <div class="forecast-item">
+                    <div class="forecast-day">周一</div>
+                    <div class="forecast-icon">🌤️</div>
+                    <div class="forecast-temps">
+                        <span class="forecast-temp-high">24°</span>
+                        <span class="forecast-temp-low">18°</span>
+                    </div>
+                </div>
+                <div class="forecast-item">
+                    <div class="forecast-day">周二</div>
+                    <div class="forecast-icon">🌧️</div>
+                    <div class="forecast-temps">
+                        <span class="forecast-temp-high">22°</span>
+                        <span class="forecast-temp-low">17°</span>
+                    </div>
+                </div>
+                <div class="forecast-item">
+                    <div class="forecast-day">周三</div>
+                    <div class="forecast-icon">⛅</div>
+                    <div class="forecast-temps">
+                        <span class="forecast-temp-high">23°</span>
+                        <span class="forecast-temp-low">19°</span>
+                    </div>
+                </div>
+                <div class="forecast-item">
+                    <div class="forecast-day">周四</div>
+                    <div class="forecast-icon">☀️</div>
+                    <div class="forecast-temps">
+                        <span class="forecast-temp-high">25°</span>
+                        <span class="forecast-temp-low">20°</span>
+                    </div>
+                </div>
+                <div class="forecast-item">
+                    <div class="forecast-day">周五</div>
+                    <div class="forecast-icon">🌤️</div>
+                    <div class="forecast-temps">
+                        <span class="forecast-temp-high">26°</span>
+                        <span class="forecast-temp-low">21°</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const now = new Date();
+        const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+        document.getElementById('date').textContent = now.toLocaleDateString('zh-CN', options);
+    </script>
+</body>
+</html>

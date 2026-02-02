@@ -1,0 +1,28 @@
+{
+  "name": "z-image",
+  "description": "使用ModelScope的Z-Image-Turbo模型生成图片",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "图片描述提示词，用中文详细描述你想要的图片内容"
+      },
+      "size": {
+        "type": "string",
+        "description": "图片尺寸，可选: 1024x1024, 512x512, 768x768",
+        "default": "1024x1024"
+      },
+      "num_images": {
+        "type": "integer",
+        "description": "生成图片数量",
+        "default": 1
+      }
+    },
+    "required": ["prompt"]
+  },
+  "command": "python3 ~/.openclaw/workspace/z-image-tool/z_image_generator.py '{{prompt}}'",
+  "env": {
+    "MODELSCOPE_API_TOKEN": "ms-68e62f4e-cdc0-444a-baac-0a32c5820ebf"
+  }
+}
